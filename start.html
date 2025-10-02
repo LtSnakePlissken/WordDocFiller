@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Template Form → DOCX Generator (v2.1 DOM)</title>
+  <link rel="icon" href="data:,"/>
+  <style>
+    :root { --bg:#0b0f14; --card:#111825; --muted:#93a4b8; --text:#e5eef7; --accent:#6bb4ff; --danger:#ff6b6b; --ok:#5fd19a; --warn:#ffcf5b; }
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Noto Sans,Ubuntu,Cantarell;background:linear-gradient(180deg,#0b0f14,#0f1725 60%,#0b0f14);color:var(--text)}
+    header{padding:18px 20px;border-bottom:1px solid #1d2940;background:rgba(17,24,37,.65);position:sticky;top:0;backdrop-filter:blur(8px);display:flex;align-items:center;gap:14px;z-index:10;flex-wrap:wrap}
+    header h1{font-size:18px;margin:0;letter-spacing:.2px;font-weight:650} header small{color:var(--muted)}
+    .pill{font-size:12px;color:#071019;background:var(--accent);padding:3px 8px;border-radius:999px;font-weight:700}
+    .chip{border:1px solid #2a3a5e;border-radius:999px;padding:4px 10px;font-size:12px;background:#0b1323;color:#fff}
+    main{padding:20px;max-width:1200px;margin:0 auto}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:1000px){.grid{grid-template-columns:360px 1fr}}
+    .card{background:linear-gradient(180deg,#101826,#0e1522);border:1px solid #1f2c46;border-radius:16px;padding:16px;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 10px 0;font-size:16px;font-weight:650;letter-spacing:.2px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    input[type=file]{width:100%;padding:10px;background:#0b1220;border:1px dashed #2c3b5f;border-radius:12px;color:#cbd5e1}
+    .btn{display:inline-flex;gap:8px;align-items:center;border:1px solid #2a3a5e;background:#121c2e;padding:10px 14px;border-radius:12px;color:#fff;cursor:pointer;text-decoration:none;font-weight:600}
+    .btn:hover{border-color:#3b538a}.btn.primary{background:linear-gradient(180deg,#1b5cff,#1547c6);border-color:#2250d6}.btn.danger{background:#2a1218;border-color:#6b2738;color:#ffd8df}.btn.good{background:#0d2a20;border-color:#1c624a;color:#ccffe8}
+    .grid-fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+    .field{border:1px solid #2a3a5e;border-radius:12px;background:#0a1220;padding:10px;display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:12px;color:#cbd5e1}
+    .field input,.field textarea,.field select{width:100%;border:1px solid #2a3a5e;border-radius:10px;padding:9px 10px;background:#0b1323;color:#fff;outline:none}
+    .field textarea{resize:vertical;min-height:60px}
+    .search-row{display:flex;gap:10px;align-items:center}.search-row input{flex:1;padding:10px;border:1px solid #2a3a5e;border-radius:12px;background:#0b1323;color:#fff}
+    #errorBanner{display:none;position:sticky;top:48px;z-index:100;background:#3b0b0b;color:#ffd8df;padding:10px 14px;border-bottom:1px solid #7a2a2a}
+  
+/* --- Light/Dark theme toggle --- */
+:root[data-theme="light"] {
+  --bg:#f6f7fb; --card:#ffffff; --muted:#475569; --text:#0b1220; --accent:#2563eb;
+  --ok:#0f766e; --warn:#a16207; --danger:#991b1b;
+}
+:root[data-theme="light"] body{
+  background:linear-gradient(180deg,#f8fafc,#f1f5f9 60%,#f8fafc);
+  color:var(--text);
+}
+:root[data-theme="light"] header{
+  background:rgba(255,255,255,.8);
+  border-bottom:1px solid #e2e8f0;
+  color:var(--text);
+}
+:root[data-theme="light"] .card{
+  background:linear-gradient(180deg,#ffffff,#fbfdff);
+  border:1px solid #e2e8f0;
+  box-shadow:0 8px 18px rgba(2,6,23,.08);
+}
+:root[data-theme="light"] .muted{ color:var(--muted) }
+:root[data-theme="light"] input[type=file],
+:root[data-theme="light"] .search-row input{
+  background:#ffffff; color:#0b1220; border:1px solid #cbd5e1;
+}
+:root[data-theme="light"] .field{ background:#f8fafc; border-color:#e2e8f0; }
+:root[data-theme="light"] .field label{ color:#334155 }
+:root[data-theme="light"] .field input,
+:root[data-theme="light"] .field textarea,
+:root[data-theme="light"] .field select{
+  background:#ffffff; color:#0b1220; border-color:#cbd5e1;
+}
+:root[data-theme="light"] .btn{ background:#eef2ff; border-color:#cbd5e1; color:#0b1220 }
+:root[data-theme="light"] .btn:hover{ border-color:#94a3b8 }
+:root[data-theme="light"] .btn.primary{ background:linear-gradient(180deg,#3b82f6,#2563eb); border-color:#2563eb; color:#fff }
+:root[data-theme="light"] .btn.danger{ background:#fee2e2; border-color:#fecaca; color:#7f1d1d }
+:root[data-theme="light"] .btn.good{ background:#dcfce7; border-color:#86efac; color:#065f46 }
+:root[data-theme="light"] .chip{ border:1px solid #e2e8f0; background:#f1f5f9; color:#0b1220 }
+:root[data-theme="light"] .pill{ color:#fff; background:var(--accent) }
+:root[data-theme="light"] #errorBanner{ background:#fee2e2; color:#7f1d1d; border-bottom:1px solid #fecaca }
+#themeToggle{ min-width:40px; justify-content:center }
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Template Form → DOCX Generator</h1>
+    <small class="muted">v2.2 • Created by Shylo Cliffe</small>
+    <span class="pill" id="libStatus">Loading libraries…</span>
+    <span class="chip" id="versionChip">Build: v2.2-theme1</span>
+      <button class="btn" id="themeToggle" title="Toggle light/dark" style="margin-left:auto">🌙</button>
+</header>
+
+  <div id="errorBanner"><strong>Script error:</strong> <span id="errorText"></span></div>
+
+  <main>
+    <div class="grid">
+      <div class="card">
+        <h2>1) Upload Templates</h2>
+        <div class="section">
+          <label>Template_Form.docx (labels + variables)</label>
+          <input type="file" id="formDocx" accept=".docx" />
+        </div>
+        <div class="section">
+          <label>Template_Document.docx (to be filled)</label>
+          <input type="file" id="targetDocx" accept=".docx" />
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn" id="parseBtn">Parse Form & Build Fields</button>
+          <span id="parseStatus" class="muted"></span>
+        </div>
+
+        <div class="section">
+          <details>
+            <summary><strong>Pronoun Helper</strong></summary>
+            <div class="grid-fields" style="margin-top:8px">
+              <div class="field"><label>*HeSheTheyCap</label><input id="HeSheTheyCap" placeholder="He / She / They" /></div>
+              <div class="field"><label>*HeSheTheyLower</label><input id="HeSheTheyLower" placeholder="he / she / they" /></div>
+              <div class="field"><label>*HisHerTheirCap</label><input id="HisHerTheirCap" placeholder="His / Her / Their" /></div>
+              <div class="field"><label>*HisHerTheirLower</label><input id="HisHerTheirLower" placeholder="his / her / their" /></div>
+              <div class="field"><label>*DaughterSon</label><input id="DaughterSon" placeholder="daughter / son / child" /></div>
+              <div class="field"><label>Preset</label>
+                <select id="pronounPreset">
+                  <option value="">— Choose preset —</option>
+                  <option value="she">Girl / She-Her</option>
+                  <option value="he">Boy / He-Him</option>
+                  <option value="they">Non-binary / They-Them</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn good" id="applyPronouns">Apply Preset</button>
+            </div>
+          </details>
+        </div>
+
+        <div class="section">
+          <details>
+            <summary><strong>Load / Save Session</strong></summary>
+            <div class="row" style="margin-top:8px">
+              <button class="btn" id="exportJson">Save Progress</button>
+              </div>
+            <div class="section" style="margin-top:8px">
+              <label class="muted"><strong>Load Progress</strong></label>
+              <input type="file" id="importJson" accept=".json" />
+            </div>
+          </details>
+        </div>
+
+        <div class="section">
+          <details>
+            <summary><strong>Advanced</strong></summary>
+            <label class="row" style="margin-top:8px"><input type="checkbox" id="includeHeaders" checked /> <span>Replace in headers & footers</span></label>
+            <label class="row"><input type="checkbox" id="includeNotes" checked /> <span>Replace in footnotes / endnotes / comments</span></label>
+            <label class="row"><input type="checkbox" id="strictVars" /> <span>Strict: only replace variables found in form</span></label>
+            <label class="row"><input type="checkbox" id="replaceEmpties" /> <span>Replace tokens with empty values (otherwise leave untouched)</span></label>
+          </details>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="search-row">
+          <h2 style="margin:0;flex:0 0 auto;">2) Fill Fields</h2>
+          <input id="search" type="text" placeholder="Search labels or *VARIABLES*…" />
+          <button class="btn danger" id="clearAll">Clear</button>
+        </div>
+        <div id="fieldCount" class="muted" style="margin:6px 0 8px 0;"></div>
+        <div id="fields" class="grid-fields"></div>
+
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary" id="generateBtn">3) Generate Filled DOCX</button>
+          <span id="genStatus" class="muted"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="./jszip.min.js"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
